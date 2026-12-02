@@ -33,8 +33,13 @@ set(ANDROID_VERSION_NAME ${GCOMPRIS_VERSION})
 set(APK_SUFFIX "-")
 
 # _HOST have been removed from ECM in https://cgit.kde.org/extra-cmake-modules.git/commit/?id=731ba7036effcc430f98031e7f2a9826f6234cba
-set(_HOST "${CMAKE_HOST_SYSTEM_NAME}-${CMAKE_HOST_SYSTEM_PROCESSOR}")
-string(TOLOWER "${_HOST}" _HOST)
+# The NDK only ships x86_64 host binaries (universal on macOS)
+if(CMAKE_HOST_APPLE)
+  set(NDK_HOST_TAG "darwin-x86_64")
+else()
+  set(NDK_HOST_TAG "linux-x86_64")
+endif()
+set(_HOST "${NDK_HOST_TAG}")
 
 if(WITH_DOWNLOAD)
   set(APK_SUFFIX "-dl${APK_SUFFIX}")
@@ -44,7 +49,7 @@ if(WITH_KIOSK_MODE)
   set(APK_SUFFIX "-kiosk${APK_SUFFIX}")
 endif()
 
-set(STDCPP_PATH "\"stdcpp-path\": \"${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/\"")
+set(STDCPP_PATH "\"stdcpp-path\": \"${ANDROID_NDK}/toolchains/llvm/prebuilt/${NDK_HOST_TAG}/sysroot/usr/lib/\"")
 
 set(ANDROID_TOOLCHAIN arm-linux-androideabi)
 if("${CMAKE_ANDROID_ARCH}" STREQUAL "arm64")
@@ -170,7 +175,8 @@ set(OPENSSL_DIR "${CMAKE_BINARY_DIR}/external/openssl/")
 
 set(suffix_libssl ".so")
 
-find_program(LLVM_STRIP NAMES llvm-strip PATHS ${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin/)
+
+find_program(LLVM_STRIP NAMES llvm-strip PATHS ${ANDROID_NDK}/toolchains/llvm/prebuilt/${NDK_HOST_TAG}/bin/)
 
 ExternalProject_Add(
   ext_openssl
@@ -180,10 +186,10 @@ ExternalProject_Add(
   URL_HASH SHA256=b6a5f44b7eb69e3fa35dbf15524405b44837a481d43d81daddde3ff21fcbb8e9
   BUILD_IN_SOURCE 1
   CONFIGURE_COMMAND
-  ${CMAKE_COMMAND} -E env PATH=${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin:$ENV{PATH}
+  ${CMAKE_COMMAND} -E env PATH=${ANDROID_NDK}/toolchains/llvm/prebuilt/${NDK_HOST_TAG}/bin:$ENV{PATH}
   ./Configure --prefix=${CMAKE_BINARY_DIR}/android-build --openssldir=./ssl android-${CMAKE_ANDROID_ARCH} shared
   BUILD_COMMAND
-  ${CMAKE_COMMAND} -E env PATH=${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin:$ENV{PATH}
+  ${CMAKE_COMMAND} -E env PATH=${ANDROID_NDK}/toolchains/llvm/prebuilt/${NDK_HOST_TAG}/bin:$ENV{PATH}
   make SHLIB_VERSION_NUMBER= SHLIB_EXT= build_libs &&
   ${LLVM_STRIP} --strip-all libcrypto.so &&
   ${LLVM_STRIP} --strip-all libssl.so &&

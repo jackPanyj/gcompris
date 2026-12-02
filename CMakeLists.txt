@@ -223,7 +223,8 @@ set(ANDROID_WIFI_BROADCAST_PERMISSION "<uses-permission android:name=\"android.p
 set(GRAPHICAL_RENDERER "auto" CACHE STRING "Policy for choosing the renderer backend [opengl|software|auto]")
 
 # Set output directory
-if(CMAKE_HOST_APPLE)
+# (cross-compiling for Android from a Mac must not use the macOS bundle layout)
+if(CMAKE_HOST_APPLE AND NOT ANDROID)
   set(_bundle_bin gcompris-qt.app/Contents/MacOS)
   set(_data_dest_dir ${CMAKE_INSTALL_BINDIR}/${_bundle_bin}/../Resources)
 else()
@@ -272,10 +273,10 @@ if(NOT SKIP_TRANSLATIONS)
   endif()
 endif()
 
-if(CMAKE_HOST_APPLE)
-  install(DIRECTORY ${GCOMPRIS_TRANSLATIONS_DIR} DESTINATION ${_bundle_bin})
-elseif(ANDROID)
+if(ANDROID)
   install(DIRECTORY ${GCOMPRIS_TRANSLATIONS_DIR} DESTINATION ${CMAKE_INSTALL_DATADIR})
+elseif(CMAKE_HOST_APPLE)
+  install(DIRECTORY ${GCOMPRIS_TRANSLATIONS_DIR} DESTINATION ${_bundle_bin})
 else()
   install(DIRECTORY ${GCOMPRIS_TRANSLATIONS_DIR} DESTINATION ${_data_dest_dir})
 endif()
