@@ -16,6 +16,7 @@
         android:smallScreens="true" />
     <application
         android:icon="@drawable/icon"
+        android:banner="@drawable/banner"
         android:name="org.qtproject.qt.android.bindings.QtApplication"
         android:extractNativeLibs="true"
         android:hardwareAccelerated="true"
@@ -36,6 +37,7 @@
 	    <intent-filter>
 	      <action android:name="android.intent.action.MAIN"/>
 	      <category android:name="android.intent.category.LAUNCHER"/>
+	      <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
 	    </intent-filter>
 	    <meta-data android:name="android.app.lib_name" android:value="GCompris"/>
 
@@ -46,6 +48,10 @@
                 android:value="minimal" />
         </activity>
     </application>
+
+    <!-- Android TV: playable with a remote, no touchscreen needed -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />

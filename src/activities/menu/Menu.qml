@@ -238,7 +238,9 @@ ActivityBase {
                     // Ctrl+S toggle show / hide section
                     ApplicationSettings.sectionVisible = !ApplicationSettings.sectionVisible
                 }
-            } else if(activity.currentTag === "search") {
+            } else if(activity.currentTag === "search" &&
+                      [Qt.Key_Up, Qt.Key_Down, Qt.Key_Left, Qt.Key_Right, Qt.Key_Back].indexOf(event.key) < 0) {
+                // (arrow keys stay available so a TV remote can leave the search)
                 // forward to the virtual keyboard the pressed keys
                 event.accepted = true;
                 if(event.key === Qt.Key_Backspace)
@@ -276,10 +278,61 @@ ActivityBase {
         }
         Keys.onEnterPressed: if(currentActiveGrid.currentItem && !loading.active) currentActiveGrid.currentItem.selectCurrentItem();
         Keys.onReturnPressed: if(currentActiveGrid.currentItem && !loading.active) currentActiveGrid.currentItem.selectCurrentItem();
-        Keys.onRightPressed: if(currentActiveGrid.currentItem && !loading.active) currentActiveGrid.moveCurrentIndexRight();
-        Keys.onLeftPressed: if(currentActiveGrid.currentItem && !loading.active) currentActiveGrid.moveCurrentIndexLeft();
-        Keys.onDownPressed: if(currentActiveGrid.currentItem && !loading.active) currentActiveGrid.moveCurrentIndexDown();
-        Keys.onUpPressed: if(currentActiveGrid.currentItem && !loading.active) currentActiveGrid.moveCurrentIndexUp();
+        // Arrow navigation works without Tab (TV remote): Up/Down also move
+        // between the section bar, the category bar and the activities grid.
+        function hasCategories() {
+            return activity.currentTagCategories && activity.currentTagCategories.length != 0
+        }
+        function focusGrid(grid) {
+            currentActiveGrid = grid
+            if(grid.count > 0 && grid.currentIndex < 0)
+                grid.currentIndex = 0
+        }
+        // On the section/category bars, moving the highlight also opens it
+        // (except the search section, which needs OK on purpose).
+        function followHighlight() {
+            if(currentActiveGrid === activitiesGrid || !currentActiveGrid.currentItem)
+                return
+            if(currentActiveGrid === section && section.model[section.currentIndex].tag === "search")
+                return
+            currentActiveGrid.currentItem.selectCurrentItem()
+        }
+        // An empty activities grid (e.g. no favourites yet) can't take the
+        // keyboard: hand it to the section bar instead.
+        function ensureNavigable() {
+            if(currentActiveGrid === activitiesGrid && activitiesGrid.count === 0 && ApplicationSettings.sectionVisible)
+                focusGrid(section)
+        }
+        Keys.onRightPressed: { ensureNavigable(); if(currentActiveGrid.currentItem && !loading.active) { currentActiveGrid.moveCurrentIndexRight(); followHighlight(); } }
+        Keys.onLeftPressed: { ensureNavigable(); if(currentActiveGrid.currentItem && !loading.active) { currentActiveGrid.moveCurrentIndexLeft(); followHighlight(); } }
+        Keys.onDownPressed: {
+            if(loading.active)
+                return
+            ensureNavigable()
+            if(currentActiveGrid === section) {
+                if(hasCategories()) focusGrid(categoriesGrid)
+                else if(activitiesGrid.count > 0) focusGrid(activitiesGrid)
+            } else if(currentActiveGrid === categoriesGrid) {
+                if(activitiesGrid.count > 0) focusGrid(activitiesGrid)
+            } else if(currentActiveGrid.currentItem) {
+                currentActiveGrid.moveCurrentIndexDown()
+            }
+        }
+        Keys.onUpPressed: {
+            if(loading.active)
+                return
+            if(currentActiveGrid === activitiesGrid) {
+                var columns = Math.max(1, Math.floor(activitiesGrid.width / activitiesGrid.cellWidth))
+                if(activitiesGrid.count === 0 || activitiesGrid.currentIndex < columns) {
+                    if(hasCategories()) focusGrid(categoriesGrid)
+                    else if(ApplicationSettings.sectionVisible) focusGrid(section)
+                } else {
+                    activitiesGrid.moveCurrentIndexUp()
+                }
+            } else if(currentActiveGrid === categoriesGrid) {
+                if(ApplicationSettings.sectionVisible) focusGrid(section)
+            }
+        }
 
         GridView {
             id: section

@@ -388,6 +388,12 @@ public:
     Q_INVOKABLE void setKeepScreenOn(bool value);
 
     /**
+     * On Android TV: show the remote-control cursor when the current page
+     * cannot be played with arrow keys. No-op on other platforms.
+     */
+    Q_INVOKABLE void setTvCursorWanted(bool wanted);
+
+    /**
      * Ask for permissions for reading/writing in storage for android.
      * Do nothing for other platforms.
      *

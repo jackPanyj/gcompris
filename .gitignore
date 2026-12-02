@@ -15,3 +15,4 @@ src/activities/activities_out.txt
 .kdev4/
 *.kdev4
 *autosave
+/bb-tv/

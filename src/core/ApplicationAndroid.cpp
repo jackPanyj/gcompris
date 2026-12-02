@@ -57,6 +57,12 @@ void ApplicationInfo::setKeepScreenOn(bool value)
     activity.callMethod<void>("setKeepScreenOn", "(Z)V", value);
 }
 
+void ApplicationInfo::setTvCursorWanted(bool wanted)
+{
+    QJniObject::callStaticMethod<void>("net/gcompris/GComprisActivity",
+                                       "setTvCursorWanted", "(Z)V", (jboolean)wanted);
+}
+
 int ApplicationInfo::localeCompare(const QString &a, const QString &b,
                                    const QString &locale) const
 {

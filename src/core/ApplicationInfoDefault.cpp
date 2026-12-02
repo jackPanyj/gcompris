@@ -36,6 +36,11 @@ void ApplicationInfo::setKeepScreenOn(bool value)
     Q_UNUSED(value);
 }
 
+void ApplicationInfo::setTvCursorWanted(bool wanted)
+{
+    Q_UNUSED(wanted);
+}
+
 int ApplicationInfo::localeCompare(const QString &a, const QString &b,
                                    const QString &locale) const
 {
