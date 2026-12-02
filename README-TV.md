@@ -12,7 +12,8 @@ D-pad + OK + Back, no mouse or touchscreen.
 | OK key | The remote's OK (`DPAD_CENTER`) is delivered as Enter, which GCompris already handles everywhere. |
 | Main menu | Arrow keys move between the section bar, the category bar and the activity grid (no Tab key needed). Moving along the section/category bar opens it. |
 | Remote cursor | Activities that only understand mouse/touch get an on-screen cursor: arrows move it, **OK** clicks, **hold OK** grabs and **OK again** drops (drag & drop). Touches are injected as real touch events. |
-| Automatic switch | Activities that already support arrow keys are listed in `src/core/main.qml` (`tvKeyboardActivities`); every other activity turns the cursor on automatically. The **Menu** key toggles it by hand. |
+| Automatic switch | Activities that can be played with arrows + OK alone (no Tab, Space or typing) are listed in `src/core/main.qml` (`tvKeyboardActivities`); every other activity turns the cursor on automatically. The **Menu** key toggles it by hand. |
+| Typing | Activities that need letters or digits use the TV's own input method: click the activity with the cursor and the system keyboard appears (tested with Sogou TV IME). |
 | Chinese | Simplified Chinese is enabled; missing strings were filled from the Traditional Chinese translation (converted with OpenCC), bringing it from 66% to 90%. |
 | Build | Android builds now work from a macOS host (NDK host tag, Box2D, data directory layout). |
 
